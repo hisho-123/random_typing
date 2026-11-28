@@ -11,6 +11,7 @@
 | [ゲーム仕様](docs/game-rules.md) | 出題、制限時間、状態遷移、成績の計算 |
 | [ローマ字入力仕様](docs/romanization.md) | 対応する文字、入力表記、正誤判定 |
 | [画面仕様](docs/screens.md) | 設定・プレイ・結果画面の表示と操作 |
+| [HTML 画面モック](docs/mockup/index.html) | 設定・カウントダウン・プレイ・結果のデザイン確認 |
 | [構成・データ設計](docs/architecture.md) | 実装の責務、データ、関連リポジトリとの関係 |
 | [受け入れ基準](docs/acceptance-criteria.md) | 実装完了を判断する確認項目 |
 

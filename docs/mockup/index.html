@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Random Typing の設定・プレイ・結果を確認するための画面モック。">
+    <title>Random Typing — 画面モック</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2319212e'/%3E%3Cpath d='M18 44V20h12v7h-5v17zm15 0V20h13v7h-6v17z' fill='%2374e0be'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <script src="preview.js" defer></script>
+  </head>
+  <body>
+    <div class="preview-bar">
+      <div class="preview-caption"><span class="preview-badge">画面モック</span><span>Random Typing</span></div>
+      <nav class="preview-nav" aria-label="確認する画面">
+        <button type="button" data-screen="ready" aria-current="page">設定</button>
+        <button type="button" data-screen="countdown">カウントダウン</button>
+        <button type="button" data-screen="playing">プレイ</button>
+        <button type="button" data-screen="finished">結果</button>
+      </nav>
+      <span class="preview-note">表示確認用・数値はサンプル</span>
+    </div>
+
+    <div class="application" id="application">
+      <header class="app-header">
+        <div class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Random Typing</span></div>
+        <span class="header-description">ことばに頼らない、タイピング練習。</span>
+        <span class="header-key"><span aria-hidden="true">⌨</span> 半角英数で入力</span>
+      </header>
+
+      <main id="main-content">
+        <p class="device-notice">PC と物理キーボードでの利用を推奨します。この画面は幅 1024px 以上を想定しています。</p>
+
+        <section class="screen ready-screen" id="screen-ready" aria-labelledby="ready-title">
+          <div class="intro">
+            <p class="eyebrow"><span class="small-line"></span>読んで、打つ。その感覚を磨こう。</p>
+            <h1 id="ready-title">知らない並びが、<br>指を<span class="accent-text">鍛える。</span></h1>
+            <p class="intro-copy">ランダムな平仮名をローマ字で入力して練習します。<br>単語の記憶に頼らず、一文字ずつ、テンポよく。</p>
+
+            <div class="sample-card" aria-label="出題の表示例">
+              <div class="sample-header"><span>たとえば、こんな並び。</span><span class="sample-tag">表示例</span></div>
+              <div class="sample-kana"><span class="sample-done">ぬきゃ</span><span class="sample-current">ほ</span>っめ</div>
+              <div class="sample-roman" aria-hidden="true"><span class="sample-done">nukyah</span><span class="sample-cursor">o</span>mme</div>
+              <p>「きゃ」も「っ」も、それぞれ 1 文字。</p>
+            </div>
+
+            <div class="intro-details"><span><i aria-hidden="true">✓</i>登録不要</span><span><i aria-hidden="true">✓</i>成績の保存なし</span><span><i aria-hidden="true">✓</i>自分のペースで練習</span></div>
+          </div>
+
+          <div class="setup-card">
+            <div class="card-heading"><span class="section-icon" aria-hidden="true">≡</span><h2>練習の設定</h2></div>
+            <fieldset class="duration-fieldset">
+              <legend>制限時間</legend>
+              <div class="duration-options">
+                <label class="duration-option"><input type="radio" name="duration" value="60"><span class="duration-value">60<span>秒</span></span><span class="duration-caption">1 分</span></label>
+                <label class="duration-option"><input type="radio" name="duration" value="120" checked><span class="duration-value">120<span>秒</span></span><span class="duration-caption">2 分</span></label>
+                <label class="duration-option"><input type="radio" name="duration" value="240"><span class="duration-value">240<span>秒</span></span><span class="duration-caption">4 分</span></label>
+              </div>
+            </fieldset>
+
+            <div class="question-setting"><span>出題文字数</span><strong>20 文字固定<span>・5 文字区切り</span></strong></div>
+            <p class="setting-note">区切りのスペースは表示のみ。入力は不要です。</p>
+
+            <div class="start-prompt" id="start-prompt" tabindex="0" aria-label="スペースキーで開始">
+              <span>準備ができたら</span>
+              <strong><kbd>Space</kbd> スペースキーで開始</strong>
+            </div>
+            <div class="setup-instructions"><p>IME をオフにして、半角英数で入力してください。</p><p>ミスしても入力位置は戻りません。</p><p>中止は <kbd>Esc</kbd> キーでも操作できます。</p></div>
+          </div>
+          <p class="ready-footer"><span class="tiny-key" aria-hidden="true">R</span>ひとつずつ、正確に。速さはその先に。</p>
+        </section>
+
+        <section class="screen countdown-screen" id="screen-countdown" aria-labelledby="countdown-title" hidden>
+          <div class="session-heading"><div><p class="eyebrow">まもなく練習がはじまります</p><h1 id="countdown-title">指をホームポジションへ。</h1></div><button type="button" class="quiet-button" data-return-ready>中止 <kbd>Esc</kbd></button></div>
+          <div class="countdown-stage">
+            <div class="countdown-ring"><span id="countdown-number">3</span></div>
+            <p class="countdown-message">深呼吸して、リズムよく。</p>
+            <p class="session-setting"><span class="selected-duration">120</span> 秒<span class="divider">/</span>20 文字固定<span class="divider">/</span>5 文字区切り</p>
+            <div class="home-keys" aria-hidden="true"><span>A</span><span>S</span><span>D</span><span class="home-key">F</span><i></i><span class="home-key">J</span><span>K</span><span>L</span><span>;</span></div>
+            <p class="muted">IME をオフにして、半角英数で入力してください。</p>
+          </div>
+        </section>
+
+        <section class="screen playing-screen" id="screen-playing" aria-labelledby="playing-title" hidden>
+          <div class="session-heading"><div><p class="eyebrow">ひとつずつ、リズムよく。</p><h1 id="playing-title">タイピング練習</h1></div><div class="session-actions"><span class="session-pill"><span class="selected-duration">120</span> 秒コース</span><button type="button" class="quiet-button" data-return-ready>中止 <kbd>Esc</kbd></button></div></div>
+
+          <div class="play-card">
+            <div class="play-card-top"><span class="question-counter">入力中の問題 <strong>04</strong></span><div class="time-remaining"><span>残り時間</span><strong>87</strong><span>秒</span></div></div>
+            <div class="time-track" role="img" aria-label="残り時間 87 秒"><span id="time-track-fill"></span></div>
+
+            <div class="typing-area" id="typing-area" role="textbox" aria-readonly="true" aria-label="回答入力領域（画面モックのため入力判定は行いません）" aria-describedby="typing-help" tabindex="0" spellcheck="false">
+              <div class="typing-label"><span>表示された平仮名を入力</span><span class="miss-feedback" id="miss-feedback" hidden>× ミス</span></div>
+              <div class="question-groups" id="question-groups"></div>
+              <div class="typing-bottom"><span class="progress-label">入力済み 2 / 20 文字</span><span class="current-position"><span aria-hidden="true">▰</span> 下線が現在の入力位置です</span></div>
+            </div>
+
+            <div class="input-status" id="input-status"><span class="status-icon" aria-hidden="true">⌨</span><span id="input-status-text">半角英数で入力してください。区切りのスペースは入力不要です。</span></div>
+            <div class="live-stats"><div><span>正しいキー数</span><strong>156 <small>キー</small></strong></div><div><span>ミス数</span><strong>4 <small>回</small></strong></div><div><span>完了問題数</span><strong>3 <small>問</small></strong></div></div>
+          </div>
+          <p class="play-footnote" id="typing-help">一時停止はありません。入力領域からフォーカスを外しても時間は進みます。</p>
+        </section>
+
+        <section class="screen result-screen" id="screen-finished" aria-labelledby="result-title" hidden>
+          <div class="result-heading"><span class="finish-icon" aria-hidden="true">✓</span><p class="eyebrow">おつかれさまでした</p><h1 id="result-title" tabindex="-1">練習結果</h1><p class="session-setting"><span class="selected-duration">120</span> 秒<span class="divider">/</span>20 文字固定</p></div>
+
+          <div class="result-card">
+            <div class="primary-results"><div class="speed-result"><span class="metric-label">入力速度 <span class="metric-abbr">KPS</span></span><div class="large-metric"><strong id="result-kps">3.0</strong><span>キー/秒</span></div><p>1 秒あたりの正しいキー入力数</p></div><div class="accuracy-result"><span class="metric-label">正確率</span><div class="large-metric"><strong id="result-accuracy">90.0</strong><span>%</span></div><div class="accuracy-track" aria-hidden="true"><span id="accuracy-fill"></span></div></div></div>
+            <div class="result-details"><div><span>正しいキー数</span><strong><span id="result-correct">360</span><small>キー</small></strong></div><div><span>ミス数</span><strong><span id="result-miss">40</span><small>回</small></strong></div><div><span>完了問題数</span><strong><span id="result-completed">6</span><small>問</small></strong></div></div>
+          </div>
+
+          <div class="retry-prompt" id="retry-prompt" tabindex="0" aria-label="スペースキーで同じ設定でもう一度"><kbd>Space</kbd><strong>スペースキーで同じ設定でもう一度</strong></div>
+          <button class="text-button" type="button" data-return-ready>設定を変更</button>
+          <p class="result-footnote">結果は保存されません。次の練習も、新しい文字の並びで。</p>
+        </section>
+      </main>
+
+      <footer class="app-footer"><span>Random Typing</span><span>ランダムだから、基礎に向き合える。</span><span>PC・物理キーボード / Chrome 対応</span></footer>
+    </div>
+
+    <aside class="preview-controls" aria-label="画面モックの表示オプション">
+      <div><span class="preview-controls-title">表示の確認</span><p>各画面は固定サンプルです。入力判定・時間計測・成績計算は行いません。</p></div>
+      <div class="state-control" id="state-control" hidden><label for="preview-state">表示状態</label><select id="preview-state"></select></div>
+      <span class="preview-controls-hint" id="preview-controls-hint">上部のタブで各画面を確認できます。</span>
+    </aside>
+    <div class="sr-only" id="screen-announcement" role="status" aria-live="polite"></div>
+    <noscript><p class="noscript-notice">画面切替には JavaScript を有効にしてください。設定画面の表示はそのまま確認できます。</p></noscript>
+  </body>
+</html>
