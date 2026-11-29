@@ -88,8 +88,10 @@ function updateState() {
     document.getElementById("screen-ready").prepend(notice);
   }
   if (currentScreen === "countdown") document.getElementById("countdown-number").textContent = selected;
+  const isMiss = currentScreen === "playing" && selected === "miss";
+  document.getElementById("typing-area").classList.toggle("is-miss", isMiss);
+  document.getElementById("miss-feedback").hidden = !isMiss;
   if (currentScreen === "playing") {
-    document.getElementById("miss-feedback").hidden = selected !== "miss";
     const status = document.getElementById("input-status");
     status.classList.toggle("is-warning", ["ime", "unfocused"].includes(selected));
     document.getElementById("input-status-text").textContent = selected === "ime"

@@ -129,6 +129,7 @@ main { max-width: 1200px; width: 100%; margin: auto; flex: 1; }
 .time-track { height: 3px; background: #e8eeeb; }
 .time-track > span { display: block; height: 100%; width: 72.5%; background: #389e7c; }
 .typing-area { padding: 37px 32px 29px; outline-offset: -5px !important; }
+.typing-area.is-miss { background: #fff0f0; }
 .typing-label { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .875rem; min-height: 25px; }
 .miss-feedback { background: #fff0f0; border: 1px solid #edc2c2; color: #ab3535; padding: 3px 9px; border-radius: 5px; font-size: .8125rem; font-weight: 600; }
 .question-groups { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin: 38px 0 33px; }
