@@ -7,7 +7,7 @@ TypeScript・React を使用し、静的に配信するフロントエンドだ�
 
 ```text
 仕様の参照元：本リポジトリ random_typing
-  └─ 将来の実装先：random_typing_frontend
+  └─ 実装先：random_typing_frontend
        ├─ 設定・プレイ・結果の表示
        ├─ 問題生成
        ├─ ローマ字判定
@@ -110,7 +110,8 @@ API、データベース、認証、バックエンドリポジトリは不要�
 ## 5. 関連リポジトリとの整合性
 
 各リポジトリの名称・役割・現状は、[README の「リポジトリの関係」](../README.md#リポジトリの関係)で管理する。
-現時点では同サービスの実装リポジトリを参照できないため、既存実装との比較は行えない。
+実装は [`random_typing_frontend`](https://github.com/hisho-123/random_typing_frontend) で管理する。
+検証ケースと計測条件は[フロントエンドのテスト設計書](../test-design/frontend.md)、実行方法と実測結果は実装リポジトリの README と `docs/verification.md` を参照する。
 
 フロントエンドの新規実装時は、TypeScript・React・pnpm の採用と macOS の初期構築記録、固定 URL 内の状態切り替え、Chrome 対応、20 単位固定・5 単位区切りの出題、初期 2 問の準備と完了ごとの 1 問補充、拗音・促音の入力対応表、正しい 1 キーによるミス表示の解除、スペースキー開始、時間境界、KPS の計算を主な整合性の確認対象とする。
 API 契約を設けず、静的資材の配信先を用意する。
