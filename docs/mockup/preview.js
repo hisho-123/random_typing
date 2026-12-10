@@ -23,13 +23,15 @@ const sampleGroups = [
 
 function renderQuestion() {
   const groups = document.getElementById("question-groups");
+  const kanaRow = document.createElement("div");
+  kanaRow.className = "kana-row";
+  const romanRow = document.createElement("div");
+  romanRow.className = "roman-row";
   sampleGroups.forEach((units, groupIndex) => {
-    const group = document.createElement("div");
-    group.className = "question-group";
     const kana = document.createElement("span");
-    kana.className = "kana-group";
+    kana.className = "question-group kana-group";
     const roman = document.createElement("span");
-    roman.className = "roman-group";
+    roman.className = "question-group roman-group";
     units.forEach(([letter, spelling], unitIndex) => {
       const kanaUnit = document.createElement("span");
       kanaUnit.textContent = letter;
@@ -53,18 +55,15 @@ function renderQuestion() {
       }
       roman.append(romanUnit);
     });
-    // 改行をレイアウトに任せつつ、コピー時・読み上げ時も表示用の区切りを保持する。
+    kanaRow.append(kana);
+    romanRow.append(roman);
+    // 組の外の半角スペースで区切りと折り返しを表し、アプリと同じ規則で表示する。
     if (groupIndex < sampleGroups.length - 1) {
-      const kanaSpace = document.createElement("span");
-      kanaSpace.className = "display-space";
-      kanaSpace.textContent = " ";
-      kana.append(kanaSpace);
-      const romanSpace = kanaSpace.cloneNode(true);
-      roman.append(romanSpace);
+      kanaRow.append(" ");
+      romanRow.append(" ");
     }
-    group.append(kana, roman);
-    groups.append(group);
   });
+  groups.append(kanaRow, romanRow);
 }
 
 function updateDuration() {
@@ -148,18 +147,27 @@ document.querySelectorAll('input[name="duration"]').forEach(input => {
 });
 document.getElementById("preview-state").addEventListener("change", updateState);
 
+function ignoredKey(event) {
+  return event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.repeat;
+}
+
 document.getElementById("application").addEventListener("keydown", event => {
-  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  if (ignoredKey(event)) return;
   if (event.key === "Escape" && ["countdown", "playing"].includes(currentScreen)) {
     event.preventDefault();
     showScreen("ready", true);
   }
-  // Space の開始導線だけを確認できるようにし、選択肢・ボタンの標準キー操作は妨げない。
-  if (event.code === "Space" && ["ready", "finished"].includes(currentScreen)
-      && !event.target.closest("button, input, select, a")) {
-    event.preventDefault();
-    showScreen("countdown", true);
-  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== " " || !["ready", "finished"].includes(currentScreen)
+      || event.defaultPrevented || ignoredKey(event)) return;
+  // ページ全体で受け付けつつ、モックの画面切替やサンプル選択の標準操作を優先する。
+  const target = event.target;
+  if (target instanceof Element
+      && (target.closest("button, input, select, a, textarea, summary") || target.matches(":read-write"))) return;
+  event.preventDefault();
+  showScreen("countdown", true);
 });
 
 renderQuestion();
