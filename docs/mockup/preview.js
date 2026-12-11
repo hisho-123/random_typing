@@ -12,58 +12,42 @@ const screenNames = { ready: "設定", countdown: "カウントダウン", playi
 let currentScreen = "ready";
 let duration = 120;
 
-// 拗音をコードポイントで分割すると文字数と区切りが仕様とずれるため、出題単位を明示する。
+// 拗音の途中で改行されないよう、出題単位ごとに表示する。
 // 「っめ」のガイドは、未入力時に子音重ねを優先する入力仕様に合わせて「mme」とする。
-const sampleGroups = [
-  [["ぬ", "nu"], ["きゃ", "kya"], ["ほ", "ho"], ["っ", "m"], ["め", "me"]],
-  [["ざ", "za"], ["みゅ", "myu"], ["せ", "se"], ["りゃ", "rya"], ["と", "to"]],
-  [["へ", "he"], ["びょ", "byo"], ["にゃ", "nya"], ["む", "mu"], ["そ", "so"]],
-  [["ぱ", "pa"], ["ちゅ", "chu"], ["ね", "ne"], ["ぎょ", "gyo"], ["わ", "wa"]],
+const sampleUnits = [
+  ["ぬ", "nu"], ["きゃ", "kya"], ["ほ", "ho"], ["っ", "m"], ["め", "me"],
+  ["ざ", "za"], ["みゅ", "myu"], ["せ", "se"], ["りゃ", "rya"], ["と", "to"],
+  ["へ", "he"], ["びょ", "byo"], ["にゃ", "nya"], ["む", "mu"], ["そ", "so"],
+  ["ぱ", "pa"], ["ちゅ", "chu"], ["ね", "ne"], ["ぎょ", "gyo"], ["わ", "wa"],
 ];
 
 function renderQuestion() {
-  const groups = document.getElementById("question-groups");
-  const kanaRow = document.createElement("div");
-  kanaRow.className = "kana-row";
-  const romanRow = document.createElement("div");
-  romanRow.className = "roman-row";
-  sampleGroups.forEach((units, groupIndex) => {
-    const kana = document.createElement("span");
-    kana.className = "question-group kana-group";
-    const roman = document.createElement("span");
-    roman.className = "question-group roman-group";
-    units.forEach(([letter, spelling], unitIndex) => {
-      const kanaUnit = document.createElement("span");
-      kanaUnit.textContent = letter;
-      if (groupIndex === 0 && unitIndex < 2) kanaUnit.className = "kana-done";
-      if (groupIndex === 0 && unitIndex === 2) kanaUnit.className = "kana-active";
-      kana.append(kanaUnit);
-      const romanUnit = document.createElement("span");
-      if (groupIndex === 0 && unitIndex < 2) {
-        romanUnit.className = "roman-done";
-        romanUnit.textContent = spelling;
-      } else if (groupIndex === 0 && unitIndex === 2) {
-        const accepted = document.createElement("span");
-        accepted.className = "roman-done";
-        accepted.textContent = "h";
-        const active = document.createElement("span");
-        active.className = "roman-active";
-        active.textContent = "o";
-        romanUnit.append(accepted, active);
-      } else {
-        romanUnit.textContent = spelling;
-      }
-      roman.append(romanUnit);
-    });
-    kanaRow.append(kana);
-    romanRow.append(roman);
-    // 組の外の半角スペースで区切りと折り返しを表し、アプリと同じ規則で表示する。
-    if (groupIndex < sampleGroups.length - 1) {
-      kanaRow.append(" ");
-      romanRow.append(" ");
+  const kanaRow = document.querySelector(".kana-row");
+  const romanRow = document.querySelector(".roman-row");
+  sampleUnits.forEach(([letter, spelling], index) => {
+    const kanaUnit = document.createElement("span");
+    kanaUnit.className = "question-unit";
+    kanaUnit.textContent = letter;
+    if (index < 2) kanaUnit.classList.add("kana-done");
+    if (index === 2) kanaUnit.classList.add("kana-active");
+    kanaRow.append(kanaUnit);
+
+    const romanUnit = document.createElement("span");
+    romanUnit.className = "question-unit";
+    if (index < 2) romanUnit.classList.add("roman-done");
+    if (index === 2) {
+      const accepted = document.createElement("span");
+      accepted.className = "roman-done";
+      accepted.textContent = spelling[0];
+      const active = document.createElement("span");
+      active.className = "roman-active";
+      active.textContent = spelling.slice(1);
+      romanUnit.append(accepted, active);
+    } else {
+      romanUnit.textContent = spelling;
     }
+    romanRow.append(romanUnit);
   });
-  groups.append(kanaRow, romanRow);
 }
 
 function updateDuration() {
@@ -97,7 +81,7 @@ function updateState() {
       ? "IME をオフにして、半角英数で入力してください。"
       : selected === "unfocused"
         ? "入力領域を選択して続けてください。時間は進み続けています。"
-        : "半角英数で入力してください。区切りのスペースは入力不要です。";
+        : "半角英数で入力してください。";
   }
   if (currentScreen === "finished") {
     const empty = selected === "empty";
