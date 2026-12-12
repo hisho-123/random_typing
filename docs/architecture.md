@@ -15,8 +15,8 @@ TypeScript・React を使用し、静的に配信するフロントエンドだ�
        └─ 成績計算
 ```
 
-パッケージ管理には pnpm を使用する。ホスティングは未選定とする。
-公開ページは `{{domain}}/play.html` とし、状態の切り替えでは URL を変更しない。
+パッケージ管理には pnpm を使用する。さくら VPS の Nginx で静的に配信する。
+公開ページは `https://typing.hisho-123.com/play.html` とし、状態の切り替えでは URL を変更しない。親ドメイン `hisho-123.com` のルート `/` は公開ページへ HTTP 302 で転送する。HTTPS には Let’s Encrypt の証明書を使う。
 
 実装リポジトリの README には、macOS で実際に行った初期構築手順を記載する。
 基本のパッケージ管理は Homebrew を前提とし、macOS・Homebrew・Node.js・pnpm・TypeScript・React の使用バージョン、導入・プロジェクト作成・依存関係取得・起動・ビルドの実行コマンドと確認結果を記録する。
@@ -106,6 +106,13 @@ API、データベース、認証、バックエンドリポジトリは不要�
 - 現在のゲームの準備通知（成功・失敗）を処理する際も、`playing` なら現在時刻を確認する。`now >= deadline` では以下の異常復帰よりも時間切れによる `finished` と成績の一度だけの確定を優先し、通知結果を破棄して補充しない。旧ゲームや既に `ready`・`finished` の通知は無視し、新しいゲームの状態・成績を変更しない。カウントダウン中とプレイ期限前の失敗は以下に従う。
 - 問題生成・入力候補・ガイドの準備失敗、カウントダウン終了時の 2 問の準備未完了、問題完了時の予備不足、判定データの不整合時は、ゲームを中止して設定画面に戻り、「練習を開始できませんでした。もう一度お試しください」と表示する。正常終了の成績として扱わない。初期準備の失敗時は制限時間の計測・回答受付を開始せず、カウントダウンも延長しない。
 - 通信失敗をゲーム内の回答ミスとして扱わない。初回の資材取得失敗への対応は配信方式を決める際に定義する。
+
+### 広告との接続
+
+- 静的ビルドに `VITE_ADSENSE_CLIENT_ID`（`ca-pub-` と半角数字 16 桁）と `VITE_ADSENSE_SLOT_ID`（半角数字 1 桁以上）を設定する。欠落・空文字・形式不正が一つでもあれば広告を無効にする。
+- 広告を有効にしたページで、Google の広告スクリプトを非同期で 1 回読み込み、同じ枠をページ単位で 1 回初期化する。広告リクエストにゲームの入力・設定・成績を渡さず、ゲームの状態管理と広告の処理が互いの完了を待たないようにする。 [Google AdSense のレスポンシブ広告](https://support.google.com/adsense/answer/9183362?hl=ja)
+- AdSense の登録先は親ドメイン `hisho-123.com` とする。Nginx は `/var/www/hisho-123.com/ads.txt` を `https://hisho-123.com/ads.txt` で配信し、HTTP での取得は同じパスの HTTPS に転送する。 [ads.txt ガイド](https://support.google.com/adsense/answer/12171612?hl=ja)
+- 広告を有効にする前に、AdSense 側でサイトの配信可否を確認し、手動枠の配置を維持するため対象ページの自動広告をオフにする。プライバシー表示・同意の設定は公開先で扱う。 [サイトのステータス](https://support.google.com/adsense/answer/12170222?hl=ja) [自動広告の設定](https://support.google.com/adsense/answer/9305577?hl=ja) [Google の同意管理要件](https://support.google.com/adsense/answer/13554116?hl=ja)
 
 ## 5. 関連リポジトリとの整合性
 
