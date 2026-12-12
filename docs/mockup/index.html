@@ -58,8 +58,8 @@
               </div>
             </fieldset>
 
-            <div class="question-setting"><span>出題文字数</span><strong>20 文字固定<span>・5 文字区切り</span></strong></div>
-            <p class="setting-note">区切りのスペースは表示のみ。入力は不要です。</p>
+            <div class="question-setting"><span>出題文字数</span><strong>20 文字固定</strong></div>
+            <p class="setting-note">拗音「きゃ」も促音「っ」も 1 文字です。</p>
 
             <div class="start-prompt" id="start-prompt" tabindex="0" aria-label="スペースキーで開始">
               <span>準備ができたら</span>
@@ -75,7 +75,7 @@
           <div class="countdown-stage">
             <div class="countdown-ring"><span id="countdown-number">3</span></div>
             <p class="countdown-message">深呼吸して、リズムよく。</p>
-            <p class="session-setting"><span class="selected-duration">120</span> 秒<span class="divider">/</span>20 文字固定<span class="divider">/</span>5 文字区切り</p>
+            <p class="session-setting"><span class="selected-duration">120</span> 秒<span class="divider">/</span>20 文字固定</p>
             <div class="home-keys" aria-hidden="true"><span>A</span><span>S</span><span>D</span><span class="home-key">F</span><i></i><span class="home-key">J</span><span>K</span><span>L</span><span>;</span></div>
             <p class="muted">IME をオフにして、半角英数で入力してください。</p>
           </div>
@@ -90,11 +90,14 @@
 
             <div class="typing-area" id="typing-area" role="textbox" aria-readonly="true" aria-label="回答入力領域（画面モックのため入力判定は行いません）" aria-describedby="typing-help" tabindex="0" spellcheck="false">
               <div class="typing-label"><span>表示された平仮名を入力</span><span class="miss-feedback" id="miss-feedback" hidden>× ミス</span></div>
-              <div class="question-groups" id="question-groups"></div>
+              <div class="question-text">
+                <div class="kana-row" role="group" aria-label="平仮名"></div>
+                <div class="roman-row" role="group" aria-label="ローマ字ガイド"></div>
+              </div>
               <div class="typing-bottom"><span class="progress-label">入力済み 2 / 20 文字</span><span class="current-position"><span aria-hidden="true">▰</span> 下線が現在の入力位置です</span></div>
             </div>
 
-            <div class="input-status" id="input-status"><span class="status-icon" aria-hidden="true">⌨</span><span id="input-status-text">半角英数で入力してください。区切りのスペースは入力不要です。</span></div>
+            <div class="input-status" id="input-status"><span class="status-icon" aria-hidden="true">⌨</span><span id="input-status-text">半角英数で入力してください。</span></div>
             <div class="live-stats"><div><span>正しいキー数</span><strong>156 <small>キー</small></strong></div><div><span>ミス数</span><strong>4 <small>回</small></strong></div><div><span>完了問題数</span><strong>3 <small>問</small></strong></div></div>
           </div>
           <p class="play-footnote" id="typing-help">一時停止はありません。入力領域からフォーカスを外しても時間は進みます。</p>

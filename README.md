@@ -14,6 +14,7 @@
 | [HTML 画面モック](docs/mockup/index.html) | 設定・カウントダウン・プレイ・結果のデザイン確認 |
 | [構成・データ設計](docs/architecture.md) | 実装の責務、データ、関連リポジトリとの関係 |
 | [受け入れ基準](docs/acceptance-criteria.md) | 実装完了を判断する確認項目 |
+| [フロントエンドのテスト設計](test-design/frontend.md) | 要件・受け入れ基準と単体・結合・Playwright E2E の対応、測定条件 |
 
 最初に要件定義を読み、実装時にはゲーム仕様・ローマ字入力仕様・画面仕様を参照してください。
 検証には受け入れ基準を使用します。
@@ -26,12 +27,12 @@
 | リポジトリ | 役割 | 現状 |
 | --- | --- | --- |
 | `random_typing_docs` | 仕様・設計の参照元 | 現在は本リポジトリ `random_typing` が担当 |
-| `random_typing_frontend` | ブラウザーで動作するアプリ | ローカルの参照可能な範囲には存在しない |
+| [`random_typing_frontend`](https://github.com/hisho-123/random_typing_frontend) | ブラウザーで動作するアプリ | TypeScript・React・pnpm による実装。実行方法と検証記録は実装側の README を参照 |
 | `random_typing_backend` | API・サーバー処理 | 不要 |
-| `random_typing_infrastructure` | 配信環境・環境管理 | 配信先の決定後に必要性を判断 |
+| `random_typing_infrastructure` | 配信環境・環境管理 | さくら VPS の Nginx で配信。構成は [構成・データ設計](docs/architecture.md) を参照 |
 
-この仕様作成では、既存リポジトリの改名や関連リポジトリの作成は行っていません。
-関連リポジトリができた際は、実装側の README から本仕様への参照を設けます。
+仕様リポジトリの改名は行っていません。`random_typing_frontend` の README から本仕様とテスト設計書を参照します。
+公開中のプレイ画面は [typing.hisho-123.com/play.html](https://typing.hisho-123.com/play.html) です。
 
 ## 仕様の更新
 
