@@ -3,7 +3,7 @@
 ## 対象と参照元
 
 - 仕様は同じ版の[バックエンド設計](../docs/backend.md)、[画面仕様](../docs/screens.md)、[受け入れ基準](../docs/acceptance-criteria.md)。ゲストの既存ゲーム要件は[フロントエンドのテスト設計](frontend.md)で扱う。
-- Go の `random_typing_backend` モジュールは本リポジトリの `backend/` に配置する。`random_typing_frontend` の参照版は `6ffe53b`。フロントエンド実装では `src/core/session.ts` と `matcher.ts` の既存判定・計時を再利用する。公開環境の構成は[構成・データ設計](../docs/architecture.md)を参照する。
+- Go のモジュールは専用リポジトリ [`random_typing_backend`](https://github.com/hisho-123/random_typing_backend) のルートに配置する。`random_typing_frontend` の参照版は `6ffe53b`。フロントエンド実装では `src/core/session.ts` と `matcher.ts` の既存判定・計時を再利用する。公開環境の構成は[構成・データ設計](../docs/architecture.md)を参照する。
 - P0 は本人のデータ分離、保存の原子性、登録から統計閲覧までの主要導線。P1 は文字別の計測精度、入力境界、認証の期限、復帰とゲストプレイを含む。ランキング、ゲーム別の履歴、対象ブラウザー以外、公開環境の負荷・バックアップ復元は今回の機能検証の分母から除く。負荷と復元には公開前に別途運用受け入れ条件を定める。
 
 ## 要件と受け入れ条件の対応
@@ -34,7 +34,7 @@ Go は `random_typing_backend` の `*_test.go` を対象パッケージに配置
 
 ## 結合
 
-Go の HTTP ハンドラーから実ユースケース・PostgreSQL を通す。[`internal/adapter/httpapi/api_integration_test.go`](../backend/internal/adapter/httpapi/api_integration_test.go) で API と DB を照合する。失効境界には固定時計を使う。DB をケースごとの独立スキーマに作り、実際のマイグレーションを適用してテスト後に破棄する。並列テストはスキーマを共有しない。BI-06〜08 の UI 部分はフロントエンドの `src/App.typingStats.integration.test.tsx`（予定）で、HTTP の遅延と失敗、認証変更通知、境界の集計入力を制御する。BI-08 の API 上限は上記 Go 結合で実 DB を通す。BI-09 は実ビルドと配信設定の検査をフロントエンドの配備結合テスト（配置は実装着手時に確定）に追加する。
+Go の HTTP ハンドラーから実ユースケース・PostgreSQL を通す。[`internal/adapter/httpapi/api_integration_test.go`](https://github.com/hisho-123/random_typing_backend/blob/main/internal/adapter/httpapi/api_integration_test.go) で API と DB を照合する。失効境界には固定時計を使う。DB をケースごとの独立スキーマに作り、実際のマイグレーションを適用してテスト後に破棄する。並列テストはスキーマを共有しない。BI-06〜08 の UI 部分はフロントエンドの `src/App.typingStats.integration.test.tsx`（予定）で、HTTP の遅延と失敗、認証変更通知、境界の集計入力を制御する。BI-08 の API 上限は上記 Go 結合で実 DB を通す。BI-09 は実ビルドと配信設定の検査をフロントエンドの配備結合テスト（配置は実装着手時に確定）に追加する。
 
 | ID | 条件・入力・操作 | 期待結果 |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Go の HTTP ハンドラーから実ユースケース・PostgreSQL を通す。
 
 ## バックエンド単独実装の範囲
 
-- 専用リポジトリの作業コピーがないため、本リポジトリの `backend/` に独立した Go モジュールを置く。本書の Go コマンドと `internal/` のパスはモジュール直下を基準とする。
+- 本書の Go コマンドと `internal/` のパスは `random_typing_backend` のルートを基準とする。
 - 対象は BU-01・BU-04・BU-05、BI-01〜05、BI-08 の API 部分、BI-10。別主体への切り替え後に API が保存を拒否する点は BI-05 で確認する。残りの UI・配信および BE-01〜07 は、認証・統計を組み込んだフロントエンドと同一オリジンの HTTPS 配信構成がそろった段階で実施する。
 - BU-05 では JSON の全階層で未知・重複フィールドを拒否する。必須値の `null`、整数フィールドの小数、余分な JSON 値も `400 invalid_input` とする。BI-08 では 32 KiB ちょうどの有効な JSON と 1 バイト超過の本文を送り、それぞれ `204` と `413 body_too_large` を確認する。`text/plain` では `415 unsupported_media_type` を確認する。拒否後は両配列と受付件数を照合する。
 - BI-02 の送信元枠は、同じ送信元の不正 JSON でのログインも含む。独立した制限器で不正 JSON を 10 回送り、続く正常な本文のリクエストを `429` とする。ID 枠の試験では同じ ID の大小文字と送信元を変えて 11 回送り、正規化済み ID の枠を共有することを確認する。

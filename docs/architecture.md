@@ -129,8 +129,8 @@ Nginx は同じ公開オリジンの `/api/v1/` を Go API に転送する。API
 ## 5. 関連リポジトリとの整合性
 
 各リポジトリの名称・役割・現状は、[README の「リポジトリの関係」](../README.md#リポジトリの関係)で管理する。
-実装は [`random_typing_frontend`](https://github.com/hisho-123/random_typing_frontend) で管理する。
-検証ケースと計測条件は[フロントエンドのテスト設計書](../test-design/frontend.md)、実行方法と実測結果は実装リポジトリの README と `docs/verification.md` を参照する。
+画面の実装は [`random_typing_frontend`](https://github.com/hisho-123/random_typing_frontend)、認証・統計 API の実装は [`random_typing_backend`](https://github.com/hisho-123/random_typing_backend) で管理する。
+検証ケースと計測条件は[フロントエンドのテスト設計書](../test-design/frontend.md)と[バックエンドのテスト設計書](../test-design/backend.md)を参照する。実行方法は各実装リポジトリの README、フロントエンドの実測結果は実装側の `docs/verification.md`、バックエンドの実測結果は本リポジトリのテスト設計書に記録する。
 
 フロントエンドの実装・検証では、TypeScript・React・pnpm の採用と macOS の初期構築記録、固定 URL 内の状態切り替え、Chrome 対応、出題単位 20 個の候補と分布、問題とガイドの空白なしの連結と中央揃え、初期 2 問の準備と完了ごとの 1 問補充、拗音・促音の入力対応表、正しい 1 キーによるミス表示の解除、スペースキー開始、時間境界、KPS の計算を主な整合性の確認対象とする。
 アカウント操作、文字別差分の計測・送信、統計の表示と、Nginx からの API 転送、全経路の広告無効化・旧資材の配信分離を追加する際は、[バックエンド設計](backend.md)の責務・契約と[バックエンドのテスト設計](../test-design/backend.md)の期待結果を参照する。
