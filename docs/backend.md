@@ -88,7 +88,7 @@
 | `PUT /me/password` | Cookie、`currentPassword`, `newPassword` | `204`。全セッションの失効と Cookie の削除 |
 | `POST /me/deletion` | Cookie、`currentPassword` | `204`。アカウントの削除と Cookie の削除 |
 | `PUT /me/typing-results/{resultId}` | Cookie、結果の UUID v4、下記の差分 | 初回・同一内容の再送とも `204` |
-| `GET /me/typing-stats` | Cookie | `200`。`userId` と `alphabet`、`hiragana` の累積配列（各最大 10 行）。未記録は両方 `[]` |
+| `GET /me/typing-stats` | Cookie、任意の並べ替え・件数クエリ | `200`。`userId` と `alphabet`、`hiragana` の累積配列。未記録の表は `[]` |
 
 保存リクエスト例（60 秒ゲームで、問題の冒頭の「か」に `k@100ms → a@300ms` と入力して終了した場合）。
 
@@ -108,7 +108,9 @@
 
 - 保存リクエストは 32 KiB まで。`durationSeconds` は 60 / 120 / 240。各配列は必須で、一方が空でもよい。両方空は拒否する。英字 26 字・平仮名 104 単位から各値を最大 1 行、各行の試行は 1 以上とする。英字の全試行と平仮名の全試行は、配列ごとに 10,000 以下。すべての件数・時間が非負整数で、`correctCount <= totalCount`、`cleanCount <= completedCount <= attemptCount`。完了数が 0 の時間は 0、英字の正解数が 0 の時間は 0。時間の合計は配列ごとに設定秒数 × 1,000ms 以下。平仮名の全試行数と全完了数の差は最大 1。アルファベット行の時間と平仮名行の時間は別指標のため、両配列を合算して上限判定しない。
 - `playUserId` はプレイ開始時のアカウントとの照合にだけ使う。DB の所有者は認証セッションから決め、一致しなければ `409 account_changed`。ブラウザーが測定した値は本人の練習用統計として扱う。正常終了・無入力等の保存資格はクライアントの責務であり、API は認証主体、上記スキーマ、受付の重複判定と原子性を検証する。スキーマに適合する本人の差分から、ゲームの実施や正しい計測の事実までは検証しない。
-- GET は本人の累積成績から、各表で試行数（英字は `totalCount`、平仮名は `attemptCount`）が多い順に最大 10 行を選ぶ。同数なら英字順または出題順が先の行を優先する。取得時だけ件数を絞り、全ての試行を引き続き累積する。応答は上記の各行と同じ識別子・件数・時間に `accuracyPercent` と `speedPerSecond` を加え、英字は `a`〜`z` 順、平仮名は [ローマ字入力対応表](romanization.md#1-対応する平仮名と表記)の出題順で返す。平仮名は表を行単位で左から読み、基本の平仮名の末尾に「ん」を置き、その後に拗音、促音を続ける。数字の応答形式は §3.3 に従う。
+- 互換性のため、クエリなしでは従来どおり各表の試行数上位10行を選び、英字順・出題順で返す。クエリがある場合は本人の全累積行を表ごとに並べ替えた後、`limit` を各表に適用する。応答項目は同じ。
+- 共通の `sort` は `character`（既定）、`accuracy`、`speed`、`attempts`。共通の `order` は `asc`（既定）または `desc`。`alphabet_sort`・`alphabet_order`、`hiragana_sort`・`hiragana_order` はそれぞれの表で共通値を上書きする。`limit` は1〜104の十進整数（既定104）。未定義キー、同じキーの複数指定、空値、不正な値は `400 invalid_input` を返す。
+- 文字順は英字 `a`〜`z` と既定の[出題順](romanization.md#1-対応する平仮名と表記)。数値は応答に表示する値で正確に比較し、同値は方向によらず文字の昇順。速度の `null` は昇順・降順とも末尾。例えば `?alphabet_sort=accuracy&alphabet_order=asc&limit=5` は英字の正確率が低い5行と平仮名の先頭5行を返す。
 - エラー本文は `{"code":"invalid_input"}` の形。入力不正・現在のパスワード不一致は `400`（後者は `invalid_current_password`）、未認証・期限切れは `401 unauthorized`、許可外オリジンは `403 invalid_origin`、使用中の ID は `409 login_id_taken`、同じ UUID の別内容は `409 result_conflict`、累積値の上限超過は `409 stats_limit_reached`。本文上限超過は `413 body_too_large`、非対応の Content-Type は `415 unsupported_media_type`、回数制限は `429 rate_limited`。一時的な DB 障害は `503 unavailable`、想定外の内部エラーは `500 internal_error` とし、内部情報は返さない。
 
 ## 5. データモデルと整合性
