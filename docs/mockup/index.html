@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Random Typing の設定・プレイ・結果を確認するための画面モック。">
+    <meta name="description" content="Random Typing の設定・プレイ・結果・マイページを確認するための画面モック。">
     <title>Random Typing — 画面モック</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2319212e'/%3E%3Cpath d='M18 44V20h12v7h-5v17zm15 0V20h13v7h-6v17z' fill='%2374e0be'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
@@ -17,6 +17,7 @@
         <button type="button" data-screen="countdown">カウントダウン</button>
         <button type="button" data-screen="playing">プレイ</button>
         <button type="button" data-screen="finished">結果</button>
+        <button type="button" data-screen="mypage">マイページ</button>
       </nav>
       <span class="preview-note">表示確認用・数値はサンプル</span>
     </div>
@@ -25,13 +26,14 @@
       <header class="app-header">
         <div class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Random Typing</span></div>
         <span class="header-description">ことばに頼らない、タイピング練習。</span>
-        <span class="header-key"><span aria-hidden="true">⌨</span> 半角英数で入力</span>
+        <button type="button" class="quiet-button" id="header-account-button" hidden>マイページ</button>
       </header>
 
       <main id="main-content">
         <p class="device-notice">PC と物理キーボードでの利用を推奨します。この画面は幅 1024px 以上を想定しています。</p>
 
         <section class="screen ready-screen" id="screen-ready" aria-labelledby="ready-title">
+          <p class="page-notice" id="ready-notice" role="status" hidden></p>
           <div class="intro">
             <p class="eyebrow"><span class="small-line"></span>読んで、打つ。その感覚を磨こう。</p>
             <h1 id="ready-title">知らない並びが、<br>指を<span class="accent-text">鍛える。</span></h1>
@@ -44,10 +46,11 @@
               <p>「きゃ」も「っ」も、それぞれ 1 文字。</p>
             </div>
 
-            <div class="intro-details"><span><i aria-hidden="true">✓</i>登録不要</span><span><i aria-hidden="true">✓</i>成績の保存なし</span><span><i aria-hidden="true">✓</i>自分のペースで練習</span></div>
+            <div class="intro-details"><span><i aria-hidden="true">✓</i>登録不要</span><span><i aria-hidden="true">✓</i>ログインして成績を記録</span><span><i aria-hidden="true">✓</i>自分のペースで練習</span></div>
           </div>
 
           <div class="setup-card">
+            <div class="ready-account" id="ready-account"></div>
             <div class="card-heading"><span class="section-icon" aria-hidden="true">≡</span><h2>練習の設定</h2></div>
             <fieldset class="duration-fieldset">
               <legend>制限時間</legend>
@@ -111,9 +114,46 @@
             <div class="result-details"><div><span>正しいキー数</span><strong><span id="result-correct">360</span><small>キー</small></strong></div><div><span>ミス数</span><strong><span id="result-miss">40</span><small>回</small></strong></div><div><span>完了問題数</span><strong><span id="result-completed">6</span><small>問</small></strong></div></div>
           </div>
 
+          <div class="result-save" id="result-save"></div>
           <div class="retry-prompt" id="retry-prompt" tabindex="0" aria-label="スペースキーで同じ設定でもう一度"><kbd>Space</kbd><strong>スペースキーで同じ設定でもう一度</strong></div>
           <button class="text-button" type="button" data-return-ready>設定を変更</button>
-          <p class="result-footnote">結果は保存されません。次の練習も、新しい文字の並びで。</p>
+          <p class="result-footnote">次の練習も、新しい文字の並びで。</p>
+        </section>
+
+        <section class="screen mypage-screen" id="screen-mypage" aria-labelledby="mypage-title" hidden>
+          <div class="mypage-heading"><div><h1 id="mypage-title" tabindex="-1">マイページ</h1></div><button type="button" class="primary-button" data-return-ready>練習に戻る <span aria-hidden="true">↗</span></button></div>
+          <div class="identity-card" id="mypage-identity"><span class="identity-symbol" aria-hidden="true">R</span><div><p>ログイン ID</p><strong id="mypage-login-id">practice_1</strong></div></div>
+          <div class="mypage-feedback" id="mypage-feedback" role="status" aria-live="polite" hidden></div>
+          <div id="mypage-stats">
+            <div class="stats-heading"><h2>文字別の累積成績</h2><p>保存した練習の成績を表示しています</p></div>
+            <div class="empty-state" id="stats-empty" hidden><span aria-hidden="true">—</span><h3>保存済みの成績はありません</h3><p>練習を終えて結果画面が表示されると、成績が自動保存されます。</p></div>
+            <section class="stats-card" id="alphabet-card" aria-labelledby="alphabet-title">
+              <div class="stats-card-heading"><span class="stats-symbol" aria-hidden="true">Aa</span><div><h3 id="alphabet-title">アルファベット</h3></div></div>
+              <p class="table-empty" id="alphabet-empty" hidden>アルファベットの保存済みの成績はありません</p>
+              <div class="table-wrap" id="alphabet-table-wrap"><table class="stats-table"><caption class="sr-only">アルファベットの累積成績</caption><thead><tr><th scope="col" aria-sort="ascending"><button type="button" class="sort-button" data-sort-table="alphabet" data-sort-column="0"><span class="sort-label">文字</span><span class="sort-indicator" aria-hidden="true">↑</span></button></th><th scope="col"><button type="button" class="sort-button" data-sort-table="alphabet" data-sort-column="1"><span class="sort-label">正確率 <span>(%)</span></span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="sort-button" data-sort-table="alphabet" data-sort-column="2"><span class="sort-label">速度 <span>(キー/秒)</span></span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="sort-button" data-sort-table="alphabet" data-sort-column="3"><span class="sort-label">試行数</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th></tr></thead><tbody id="alphabet-rows"></tbody></table></div>
+            </section>
+            <section class="stats-card" id="kana-card" aria-labelledby="kana-title">
+              <div class="stats-card-heading"><span class="stats-symbol" aria-hidden="true">あ</span><div><h3 id="kana-title">平仮名</h3><p>拗音・促音も、それぞれ 1 出題単位</p></div></div>
+              <p class="table-empty" id="kana-empty" hidden>平仮名の保存済みの成績はありません</p>
+              <div class="table-wrap" id="kana-table-wrap"><table class="stats-table"><caption class="sr-only">平仮名の累積成績</caption><thead><tr><th scope="col" aria-sort="ascending"><button type="button" class="sort-button" data-sort-table="kana" data-sort-column="0"><span class="sort-label">出題単位</span><span class="sort-indicator" aria-hidden="true">↑</span></button></th><th scope="col"><button type="button" class="sort-button" data-sort-table="kana" data-sort-column="1"><span class="sort-label">正確率 <span>(%)</span></span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="sort-button" data-sort-table="kana" data-sort-column="2"><span class="sort-label">速度 <span>(出題単位/秒)</span></span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="sort-button" data-sort-table="kana" data-sort-column="3"><span class="sort-label">試行数</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col">完了数</th><th scope="col">ミスなし完了数</th></tr></thead><tbody id="kana-rows"></tbody></table></div>
+            </section>
+          </div>
+          <section class="account-management" id="account-management" aria-labelledby="account-management-title"><div><h2 id="account-management-title">アカウント管理</h2></div><div class="management-actions"><button type="button" class="quiet-button" id="logout-button">ログアウト</button><button type="button" class="quiet-button" id="password-button">パスワードを変更</button><button type="button" class="danger-text-button" id="delete-button">アカウントを削除</button></div></section>
+        </section>
+
+        <section class="screen account-screen" id="screen-account" aria-labelledby="account-title" hidden>
+          <div class="account-card"><h1 id="account-title">ログイン</h1><p id="account-description" class="account-description"></p>
+            <p class="sample-guidance">画面確認用です。実際の ID・パスワードは入力せず、<button type="button" id="fill-sample" class="inline-link">サンプルを入力</button>してください。入力は保存・送信しません。</p>
+            <p class="page-notice" id="account-notice" role="status" hidden></p>
+            <form id="account-form" autocomplete="off" novalidate>
+              <div class="form-field" id="login-id-field"><label for="account-login-id">ログイン ID</label><input id="account-login-id" type="text" placeholder="practice_1" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="login-id-help"><p id="login-id-help">半角英数字・_・- で 3〜50 文字</p></div>
+              <div class="form-field"><label id="password-label" for="account-password">パスワード</label><input id="account-password" type="password" placeholder="サンプルを入力してください" autocomplete="off" aria-describedby="password-help"><p id="password-help">8〜128 文字</p></div>
+              <div class="form-field" id="new-password-field" hidden><label for="account-new-password">新しいパスワード</label><input id="account-new-password" type="password" placeholder="サンプルを入力してください" autocomplete="off" aria-describedby="new-password-help"><p id="new-password-help">8〜128 文字</p></div>
+              <p class="form-error" id="account-error" role="alert" hidden></p>
+              <div class="form-actions"><button type="submit" class="primary-button" id="account-submit">ログイン</button><button type="button" class="quiet-button" id="account-cancel">キャンセル</button></div>
+            </form>
+            <button type="button" class="text-button" id="account-switch">新規登録はこちら</button>
+          </div>
         </section>
       </main>
 
@@ -121,7 +161,7 @@
     </div>
 
     <aside class="preview-controls" aria-label="画面モックの表示オプション">
-      <div><span class="preview-controls-title">表示の確認</span><p>各画面は固定サンプルです。入力判定・時間計測・成績計算は行いません。</p></div>
+      <div><span class="preview-controls-title">表示の確認</span><p>数値・操作はサンプルです。実認証・通信・ブラウザー保存は行いません。</p></div>
       <div class="state-control" id="state-control" hidden><label for="preview-state">表示状態</label><select id="preview-state"></select></div>
       <span class="preview-controls-hint" id="preview-controls-hint">上部のタブで各画面を確認できます。</span>
     </aside>
