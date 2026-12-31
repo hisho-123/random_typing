@@ -29,7 +29,7 @@
 | `random_typing_docs` | 仕様・設計の参照元 | 現在は本リポジトリ `random_typing` が担当 |
 | [`random_typing_frontend`](https://github.com/hisho-123/random_typing_frontend) | ブラウザーで動作するアプリ | TypeScript・React・pnpm による実装。実行方法と検証記録は実装側の README を参照 |
 | [`random_typing_backend`](https://github.com/hisho-123/random_typing_backend) | API・サーバー処理 | [認証構成](docs/architecture.md#本番デプロイ)で利用 |
-| `random_typing_infrastructure` | 配信環境・環境管理 | さくら VPS の Nginx で配信。構成は [構成・データ設計](docs/architecture.md) を参照 |
+| [`random_typing_infrastructure`](https://github.com/hisho-123/random_typing_infrastructure) | 配信環境・環境管理 | 現行はさくら VPS。移行先は [AWS の構成](docs/architecture.md#aws-への移行構成) を参照 |
 
 仕様リポジトリの改名は行っていません。`random_typing_frontend` の README から本仕様とテスト設計書を参照します。
 公開中のプレイ画面は [typing.hisho-123.com/play.html](https://typing.hisho-123.com/play.html) です。

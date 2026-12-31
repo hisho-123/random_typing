@@ -15,7 +15,7 @@ TypeScript・React を使用する。静的構成はブラウザーで動くフ�
        └─ 成績計算
 ```
 
-パッケージ管理には pnpm を使用する。さくら VPS の Nginx で静的に配信する。
+パッケージ管理には pnpm を使用する。AWS への移行前は、さくら VPS の Nginx で静的に配信する。
 公開ページは `https://typing.hisho-123.com/play.html` とし、状態の切り替えでは URL を変更しない。親ドメイン `hisho-123.com` のルート `/` は公開ページへ HTTP 302 で転送する。HTTPS には Let’s Encrypt の証明書を使う。
 
 実装リポジトリの README には、macOS で実際に行った初期構築手順を記載する。
@@ -25,13 +25,28 @@ TypeScript・React を使用する。静的構成はブラウザーで動くフ�
 
 ### 本番デプロイ
 
-配信手順には両構成とも本節の DEP-01〜03 を適用する。認証構成の公開 URL と未ログイン時の表示は、アカウント仕様の [マイページ §1〜2](https://github.com/hisho-123/random_typing/blob/9f9f7b95c75d675367de13af717ecadd56828aca/docs/mypage.md#1-入口と画面遷移) に従う。認証構成の公開前は、同一オリジンの旧資材・開いたままの旧文書・ロールバックを含めて広告スクリプトを配信していないことを確認する。確認できない場合は認証構成の公開を保留する。 [認証構成の広告条件](https://github.com/hisho-123/random_typing/blob/9f9f7b95c75d675367de13af717ecadd56828aca/docs/architecture.md#広告との接続)
+さくら VPS の配信手順には、両構成とも本節の DEP-01〜03 を適用する。認証構成の公開 URL と未ログイン時の表示は、アカウント仕様の [マイページ §1〜2](https://github.com/hisho-123/random_typing/blob/9f9f7b95c75d675367de13af717ecadd56828aca/docs/mypage.md#1-入口と画面遷移) に従う。認証構成の公開前は、同一オリジンの旧資材・開いたままの旧文書・ロールバックを含めて広告スクリプトを配信していないことを確認する。確認できない場合は認証構成の公開を保留する。 [認証構成の広告条件](https://github.com/hisho-123/random_typing/blob/9f9f7b95c75d675367de13af717ecadd56828aca/docs/architecture.md#広告との接続)
 
 - DEP-01 GitHub Actions は既存のビルドとテストを行い、`main` への push の検証が成功した場合に、その実行の本番ビルド成果物をさくら VPS に送る。静的構成の成果物は `play.html` と `assets/`、認証構成では `login.html` と `mypage.html` も両方含む。PR のマージによる push が対象になる。PR の検証実行からは送らない。送信直前に、実行対象のコミットが `main` の先頭であることを確認する。
 - DEP-02 Nginx の公開先は `/var/www/random-typing/releases/` とする。認証構成では `/login.html`（登録は `?mode=register`）と `/mypage.html` も直接アクセスできる。公開前に配信中の HTML 一式と資材を `/var/www/random-typing/backup/` にコピーする。新しいハッシュ付き資材を先に置き、認証用 HTML を配置し、新しい `play.html` を同一ファイルシステム内で最後に置換する。静的構成の配置に戻す場合は認証用 HTML を公開対象から外す。直前まで利用できたハッシュ付き資材も引き続き取得できる。通常のデプロイでは Nginx の再読み込みは不要とする。
 - DEP-03 受信はデプロイ専用 SSH 鍵で許可した固定コマンドに限定する。同時配置は直列化する。転送の中断、不正な資材、既存資材と同名で内容が異なるファイル、バックアップ失敗では公開中の HTML を維持し失敗を通知する。更新途中で中断した場合、次の受信では中断前の HTML 一式を復元してから新たに処理する。同じ資材の再送はバックアップを更新しない。同じ HTML 一式で欠損資材だけを再送で補う場合も既存のバックアップを維持する。公開後は HTTPS ですべての HTML と資材を取得し、送信側と照合する。
 
 [本番デプロイのテスト設計](../test-design/deployment.md)
+
+### AWS への移行構成
+
+初回は東京リージョンの単一 AZ に本番環境を構築し、現在の `typing.hisho-123.com` の静的配信を移行する。DNS 切替まではさくら VPS で公開する。 [Terraform の実装と運用手順](https://github.com/hisho-123/random_typing_infrastructure/blob/56b402f0f2c289fb6595668f41061078734ea6d0/README.md)
+
+- AWS-01 CloudFront が HTTPS を受け付け、既定のページ `/play.html` と `/assets/*` を配信する。配信用 S3 を非公開にし、対象ディストリビューションの Origin Access Control（OAC）に読み取りを許可する。S3 のバージョン管理を有効にする。認証対応版では `/login.html` と `/mypage.html` も同じオリジンで配信する。
+- AWS-02 API 有効時は CloudFront の `/api/v1/*` を VPC オリジンと VPC 内の HTTP を経由して EC2 の Nginx から Go API に転送する。キャッシュを無効にし、HTTP メソッド・`Origin`・セッション Cookie・クエリを維持する。閲覧者 IP は CloudFront で設定し、Nginx から Go API へ伝える。EC2 はプライベートサブネットに置く。管理・配備は同じサブネットの EC2 Instance Connect Endpoint（EICE）を経由し、EC2 の TCP 22 は EICE 専用のセキュリティグループからだけ許可する。運用担当者は IAM と短期 SSH 鍵で接続する。
+- AWS-03 PostgreSQL 17 は EC2 上で動作し、暗号化した独立の gp3 EBS にデータを置く。既定容量は OS 16 GiB、DB 20 GiB。DB ボリュームのマウントが成立した場合だけ PostgreSQL を起動する。同一 AZ・同一 CPU アーキテクチャでの交換には既存 DB ボリュームを利用し、日次スナップショットは既定で 7 世代を保持する。復元は元の DB から分離した環境で確認する。
+- AWS-04 初回は `enable_api = false` とする。API の公開は、認証・統計用の HTTPS オリジンと配備する版が認証構成の広告条件を満たした時点で判断する。条件の確認範囲には、同一オリジンの旧ビルド、開いたままの広告版、切り戻し候補を含める。確認が終わるまでは静的配信を続ける。 [認証構成の広告条件](https://github.com/hisho-123/random_typing/blob/9f9f7b95c75d675367de13af717ecadd56828aca/docs/architecture.md#広告との接続)
+- AWS-05 EC2 の既定は `t4g.micro` と Arm64 の Amazon Linux 2023 とし、既存の対応する t3 は x86_64 を使う。Go API は対象 CPU 用にビルドし、非公開の成果物用 S3 から指定バージョンを取得する。バイナリとパスワード拒否リストの SHA-256 を確認してから版を切り替え、起動確認に失敗したときは前の版を復帰させる。既存 x86_64 DB を Arm64 へ移す場合は、別の Terraform state と DB 領域を使って論理復元を確認する。
+- AWS-06 初回移行は単一の本番ディストリビューションで行う。同じ AWS アカウントの `us-east-1` で発行・検証した ACM 証明書を使用し、DNS 切替前に本番ホスト名で CloudFront へ接続して配信を照合する。`adsense_publisher_id` に対応する販売者行を非公開の配信用 S3 で管理し、`https://typing.hisho-123.com/ads.txt` からテキストで配信する。親ドメインの `/ads.txt` の管理先と販売者行は切替前に確認する。VPS は静的配信のため、AWS では空の PostgreSQL 17 から始める。
+
+初回の静的資材は S3 に配置して検証する。GitHub Actions の S3 配信への変更は運用判断後に行う。対象 AWS アカウントと実行ロール、Terraform state の保存先、ACM 証明書 ARN、DNS の管理先と切替・切り戻し担当、配信リビジョンは適用前に確定する。
+
+[AWS 移行のテスト設計](../test-design/deployment.md#aws-移行のテスト設計)
 
 ## 2. 実装の責務
 
@@ -121,7 +136,7 @@ TypeScript・React を使用する。静的構成はブラウザーで動くフ�
 
 - 静的ビルドに `VITE_ADSENSE_CLIENT_ID`（`ca-pub-` と半角数字 16 桁）と `VITE_ADSENSE_SLOT_ID`（半角数字 1 桁以上）を設定する。欠落・空文字・形式不正が一つでもあれば広告を無効にする。
 - 広告を有効にしたページで、Google の広告スクリプトを非同期で 1 回読み込み、同じ枠をページ単位で 1 回初期化する。広告リクエストにゲームの入力・設定・成績を渡さず、ゲームの状態管理と広告の処理が互いの完了を待たないようにする。 [Google AdSense のレスポンシブ広告](https://support.google.com/adsense/answer/9183362?hl=ja)
-- AdSense の登録先は親ドメイン `hisho-123.com` とする。Nginx は `/var/www/hisho-123.com/ads.txt` を `https://hisho-123.com/ads.txt` で配信し、HTTP での取得は同じパスの HTTPS に転送する。 [ads.txt ガイド](https://support.google.com/adsense/answer/12171612?hl=ja)
+- AdSense の登録先は親ドメイン `hisho-123.com` とする。Nginx は `/var/www/hisho-123.com/ads.txt` を `https://hisho-123.com/ads.txt` で配信し、HTTP での取得は同じパスの HTTPS に転送する。AWS 移行時のタイピング用サブドメインの `/ads.txt` は [AWS-06](#aws-への移行構成) に従う。 [ads.txt ガイド](https://support.google.com/adsense/answer/12171612?hl=ja)
 - 広告を有効にする前に、AdSense 側でサイトの配信可否を確認し、手動枠の配置を維持するため対象ページの自動広告をオフにする。プライバシー表示・同意の設定は公開先で扱う。 [サイトのステータス](https://support.google.com/adsense/answer/12170222?hl=ja) [自動広告の設定](https://support.google.com/adsense/answer/9305577?hl=ja) [Google の同意管理要件](https://support.google.com/adsense/answer/13554116?hl=ja)
 
 ## 5. 関連リポジトリとの整合性
