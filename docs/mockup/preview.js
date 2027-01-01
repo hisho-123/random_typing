@@ -6,11 +6,12 @@ const previewStates = {
   countdown: [["3", "カウント 3"], ["2", "カウント 2"], ["1", "カウント 1"]],
   playing: [["normal", "通常"], ["miss", "ミス表示"], ["ime", "IME 変換中"], ["unfocused", "フォーカスなし"]],
   finished: [["saving", "送信中"], ["saved", "保存済み"], ["save-error", "保存失敗"], ["empty", "無入力"], ["guest", "ゲスト"], ["limit", "保存上限超過"]],
+  guide: [],
   mypage: [["normal", "通常"], ["large-count", "大きい件数"], ["empty", "両方とも空"], ["alphabet-only", "英字のみ"], ["kana-only", "平仮名のみ"], ["verifying", "本人確認中"], ["loading", "成績読込中"], ["identity-error", "本人確認失敗"], ["stats-error", "成績取得失敗"], ["unauthorized", "未認証"]],
   account: [["normal", "通常"], ["invalid", "入力不正"], ["credentials", "認証失敗・パスワード不一致"], ["taken", "登録済み ID"], ["rate", "回数制限"], ["conflict", "別タブと競合"], ["error", "通信失敗"]],
 };
 
-const screenNames = { ready: "設定", countdown: "カウントダウン", playing: "プレイ", finished: "結果", mypage: "マイページ", account: "アカウント" };
+const screenNames = { ready: "設定", countdown: "カウントダウン", playing: "プレイ", finished: "結果", guide: "使い方", mypage: "マイページ", account: "アカウント" };
 let currentScreen = "ready";
 let duration = 120;
 let signedIn = true;
@@ -160,7 +161,7 @@ function showScreen(name, moveFocus = false, initialState = null) {
   stateSelect.replaceChildren(...previewStates[name].map(([value, text]) => new Option(text, value)));
   if (["ready", "finished"].includes(name) && !signedIn) stateSelect.value = "guest";
   else if (initialState !== null) stateSelect.value = initialState;
-  document.getElementById("state-control").hidden = false;
+  document.getElementById("state-control").hidden = stateSelect.options.length === 0;
   const hint = document.getElementById("preview-controls-hint");
   hint.hidden = name !== "countdown";
   hint.textContent = "数字は自動で進みません。表示状態から切り替えます。";
@@ -170,7 +171,7 @@ function showScreen(name, moveFocus = false, initialState = null) {
   if (automaticallySave) startResultSave();
   // タブで見比べる際は操作位置を維持し、アプリ内の操作時だけ仕様のフォーカス先へ移す。
   if (moveFocus) {
-    const focusTarget = { ready: "start-prompt", countdown: "countdown-title", playing: "typing-area", finished: "result-title", mypage: "mypage-title", account: "account-password" }[name];
+    const focusTarget = { ready: "start-prompt", countdown: "countdown-title", playing: "typing-area", finished: "result-title", guide: "guide", mypage: "mypage-title", account: "account-password" }[name];
     const target = document.getElementById(focusTarget);
     if (name === "countdown") target.tabIndex = -1;
     target.focus({ preventScroll: true });
@@ -498,8 +499,15 @@ document.getElementById("logout-button").addEventListener("click", () => {
 
 document.querySelectorAll("[data-screen]").forEach(button => {
   button.addEventListener("click", () => {
-    if (button.dataset.screen === "mypage") signedIn = true;
-    showScreen(button.dataset.screen, button.dataset.screen === "mypage");
+    const name = button.dataset.screen;
+    if (name === "guide") {
+      location.hash = "guide";
+      return;
+    }
+    // モックの切替でガイドを閉じた後は、再読み込みでガイドに戻らないようにする。
+    if (currentScreen === "guide") history.replaceState(null, "", "#");
+    if (name === "mypage") signedIn = true;
+    showScreen(name, name === "mypage");
   });
 });
 document.querySelectorAll("[data-return-ready]").forEach(button => {
@@ -540,5 +548,21 @@ document.addEventListener("keydown", event => {
   showScreen("countdown", true);
 });
 
+function showFragment() {
+  // 製品の /guide をファイルから開けるモックでも確認できるよう、画面と目次をフラグメントで扱う。
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.closest("#screen-guide")) {
+    if (currentScreen !== "guide") {
+      showScreen("guide", true);
+      if (target.id === "guide") window.scrollTo(0, 0);
+      else target.scrollIntoView();
+    }
+    return;
+  }
+  showScreen(location.hash === "#mypage" ? "mypage" : "ready", true);
+  if (location.hash === "#ready") window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", showFragment);
 renderQuestion();
-showScreen(location.hash === "#mypage" ? "mypage" : "ready", true);
+showFragment();

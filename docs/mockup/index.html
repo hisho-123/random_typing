@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Random Typing の設定・プレイ・結果・マイページを確認するための画面モック。">
+    <meta name="description" content="Random Typing の設定・プレイ・結果・使い方・マイページを確認するための画面モック。">
     <title>Random Typing — 画面モック</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2319212e'/%3E%3Cpath d='M18 44V20h12v7h-5v17zm15 0V20h13v7h-6v17z' fill='%2374e0be'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
@@ -17,6 +17,7 @@
         <button type="button" data-screen="countdown">カウントダウン</button>
         <button type="button" data-screen="playing">プレイ</button>
         <button type="button" data-screen="finished">結果</button>
+        <button type="button" data-screen="guide">使い方</button>
         <button type="button" data-screen="mypage">マイページ</button>
       </nav>
       <span class="preview-note">表示確認用・数値はサンプル</span>
@@ -69,6 +70,7 @@
               <strong><kbd>Space</kbd> スペースキーで開始</strong>
             </div>
             <div class="setup-instructions"><p>IME をオフにして、半角英数で入力してください。</p><p>ミスしても入力位置は戻りません。</p><p>中止は <kbd>Esc</kbd> キーでも操作できます。</p></div>
+            <a class="setup-guide-link" href="#guide">使い方</a>
           </div>
           <p class="ready-footer"><span class="tiny-key" aria-hidden="true">R</span>ひとつずつ、正確に。速さはその先に。</p>
         </section>
@@ -118,6 +120,47 @@
           <div class="retry-prompt" id="retry-prompt" tabindex="0" aria-label="スペースキーで同じ設定でもう一度"><kbd>Space</kbd><strong>スペースキーで同じ設定でもう一度</strong></div>
           <button class="text-button" type="button" data-return-ready>設定を変更</button>
           <p class="result-footnote">次の練習も、新しい文字の並びで。</p>
+        </section>
+
+        <section class="screen guide-screen" id="screen-guide" aria-labelledby="guide" hidden>
+          <div class="guide-heading">
+            <h1 id="guide" tabindex="-1">使い方</h1>
+            <a class="guide-practice-link" href="#ready">練習する</a>
+          </div>
+          <p>Random Typing は、ランダムな平仮名をローマ字で入力する練習サイトです。</p>
+          <nav class="guide-contents" aria-label="このページの内容">
+            <a href="#guide-flow">練習の流れ</a>
+            <a href="#guide-tips">練習のコツ</a>
+            <a href="#guide-notes">注意事項</a>
+          </nav>
+          <section class="guide-section" aria-labelledby="guide-flow">
+            <h2 id="guide-flow">練習の流れ</h2>
+            <ol>
+              <li>60 / 120 / 240 秒から選び、<kbd>Space</kbd> を押します。3 秒のカウントダウンの後に練習が始まります。</li>
+              <li>ローマ字ガイドを見て、1 問 20 文字を入力します。「きゃ」や「っ」もそれぞれ 1 文字です。ミスしたら同じ位置から正しいキーを入力しましょう。入力し終えると次の問題に進みます。</li>
+              <li>時間切れになると成績を確認できます。<kbd>Space</kbd> で同じ設定のまま再挑戦し、「設定を変更」で時間を選び直せます。</li>
+            </ol>
+            <p>途中でやめるには <kbd>Escape</kbd> または「中止」を押して設定に戻ります。</p>
+          </section>
+          <section class="guide-section" aria-labelledby="guide-tips">
+            <h2 id="guide-tips">練習のコツ</h2>
+            <p>まずは 60 秒から始め、入力速度より正確さを意識しましょう。同じ時間で繰り返すと、変化を比べやすくなります。</p>
+            <dl class="guide-examples">
+              <div><dt>し</dt><dd><code>shi</code> または <code>si</code></dd></div>
+              <div><dt>っか</dt><dd><code>kka</code> または <code>xtuka</code></dd></div>
+              <div><dt>ん</dt><dd><code>nn</code> または <code>n'</code></dd></div>
+            </dl>
+            <p>入力速度（KPS）は 1 秒あたりの正しいキー数です。正確率は、正しいキー数が正しいキーとミスの合計に占める割合です。</p>
+          </section>
+          <section class="guide-section" aria-labelledby="guide-notes">
+            <h2 id="guide-notes">注意事項</h2>
+            <ul>
+              <li>PC 版 Chrome と物理キーボードの利用を推奨します。</li>
+              <li>IME をオフにして、半角英数で入力してください。</li>
+              <li>入力領域からフォーカスを外しても時間は進みます。戻ったら入力領域を選択してください。</li>
+            </ul>
+          </section>
+          <a class="guide-practice-link" href="#ready">練習する</a>
         </section>
 
         <section class="screen mypage-screen" id="screen-mypage" aria-labelledby="mypage-title" hidden>

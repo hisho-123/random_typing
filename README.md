@@ -11,8 +11,10 @@
 | [ゲーム仕様](docs/game-rules.md) | 出題、制限時間、状態遷移、成績の計算 |
 | [ローマ字入力仕様](docs/romanization.md) | 対応する文字、入力表記、正誤判定 |
 | [画面仕様](docs/screens.md) | 設定・プレイ・結果画面の表示と操作 |
+| [使い方ガイド仕様](docs/guide.md) | 練習前の案内、操作、推奨環境、配信 |
+| [使い方ガイドのテスト設計](test-design/guide.md) | ガイドの閲覧・練習への導線・配信の検証 |
 | [マイページ仕様](docs/mypage.md) | 本人の文字別累積成績、アカウント管理、結果画面からの導線 |
-| [HTML 画面モック](docs/mockup/index.html) | 設定・カウントダウン・プレイ・結果・[マイページ](docs/mockup/index.html#mypage)のデザインと画面遷移 |
+| [HTML 画面モック](docs/mockup/index.html) | 設定・カウントダウン・プレイ・結果・[使い方](docs/mockup/index.html#guide)・[マイページ](docs/mockup/index.html#mypage)のデザインと画面遷移 |
 | [構成・データ設計](docs/architecture.md) | 実装の責務、データ、関連リポジトリとの関係 |
 | [バックエンド設計](docs/backend.md) | Go の責務、アカウント・文字別統計の API、ER 図 |
 | [受け入れ基準](docs/acceptance-criteria.md) | 実装完了を判断する確認項目 |
