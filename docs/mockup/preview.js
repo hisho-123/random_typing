@@ -7,7 +7,7 @@ const previewStates = {
   playing: [["normal", "通常"], ["miss", "ミス表示"], ["ime", "IME 変換中"], ["unfocused", "フォーカスなし"]],
   finished: [["saving", "送信中"], ["saved", "保存済み"], ["save-error", "保存失敗"], ["empty", "無入力"], ["guest", "ゲスト"], ["limit", "保存上限超過"]],
   guide: [],
-  mypage: [["normal", "通常"], ["large-count", "大きい件数"], ["empty", "両方とも空"], ["alphabet-only", "英字のみ"], ["kana-only", "平仮名のみ"], ["verifying", "本人確認中"], ["loading", "成績読込中"], ["identity-error", "本人確認失敗"], ["stats-error", "成績取得失敗"], ["unauthorized", "未認証"]],
+  mypage: [["normal", "通常"], ["few-results", "練習結果が10件未満"], ["results-empty", "練習結果なし・文字別あり"], ["large-count", "大きい件数"], ["empty", "すべて空"], ["alphabet-only", "英字のみ"], ["kana-only", "平仮名のみ"], ["verifying", "本人確認中"], ["loading", "成績読込中"], ["results-loading", "練習結果のみ読込中"], ["identity-error", "本人確認失敗"], ["stats-error", "成績取得失敗"], ["results-error", "練習結果のみ取得失敗"], ["unauthorized", "未認証"]],
   account: [["normal", "通常"], ["invalid", "入力不正"], ["credentials", "認証失敗・パスワード不一致"], ["taken", "登録済み ID"], ["rate", "回数制限"], ["conflict", "別タブと競合"], ["error", "通信失敗"]],
 };
 
@@ -43,6 +43,20 @@ const kanaSamples = [
   ["ん", "100.0", "10.0", "1", "1", "1"],
   ["きゃ", "90.0", "6.7", "10", "10", "9"],
   ["っ", "0.0", "0.0", "1", "1", "0"],
+];
+
+// API の返却順を再現し、文字別の並べ替え条件から独立した履歴として扱う。
+const recentResultSamples = [
+  ["2027-01-02T10:30:00+09:00", "60", "240", "10", "96.0", "4.0", "3"],
+  ["2027-01-02T10:20:00+09:00", "120", "360", "40", "90.0", "3.0", "6"],
+  ["2027-01-02T10:10:00+09:00", "240", "720", "80", "90.0", "3.0", "12"],
+  ["2027-01-01T23:50:00+09:00", "60", "210", "0", "100.0", "3.5", "3"],
+  ["2027-01-01T21:30:00+09:00", "120", "420", "20", "95.5", "3.5", "7"],
+  ["2027-01-01T19:15:00+09:00", "60", "180", "20", "90.0", "3.0", "3"],
+  ["2027-01-01T16:40:00+09:00", "240", "600", "0", "100.0", "2.5", "10"],
+  ["2026-12-31T22:10:00+09:00", "120", "300", "10", "96.8", "2.5", "5"],
+  ["2026-12-31T18:05:00+09:00", "60", "120", "30", "80.0", "2.0", "2"],
+  ["2026-12-31T15:00:00+09:00", "60", "0", "1", "0.0", "0.0", "0"],
 ];
 
 // 拗音の途中で改行されないよう、出題単位ごとに表示する。
@@ -145,6 +159,7 @@ function showScreen(name, moveFocus = false, initialState = null) {
   clearPasswords();
   setNotice("ready-notice", "");
   if (currentScreen === "mypage" && name !== "mypage") {
+    document.getElementById("recent-results-rows").replaceChildren();
     document.getElementById("alphabet-rows").replaceChildren();
     document.getElementById("kana-rows").replaceChildren();
   }
@@ -254,9 +269,37 @@ function renderRows(id, rows) {
   }));
 }
 
-function renderMypage(state) {
+function renderRecentResults(state, confirmed) {
+  document.getElementById("recent-results").hidden = !confirmed;
+  const loading = ["loading", "results-loading"].includes(state);
+  const failed = state === "results-error";
+  const empty = ["empty", "results-empty"].includes(state);
+  const showRows = confirmed && !loading && !failed && !empty;
+  const feedback = document.getElementById("recent-results-feedback");
+  feedback.hidden = !confirmed || (!loading && !failed);
+  feedback.classList.toggle("is-loading", loading);
+  feedback.classList.toggle("is-error", failed);
+  const message = document.createElement("p");
+  message.textContent = loading ? "練習結果を読み込み中" : failed ? "練習結果を取得できませんでした" : "";
+  feedback.replaceChildren(message);
+  if (failed) feedback.append(actionButton("再試行", "quiet-button", () => openMypage()));
+  document.getElementById("recent-results-empty").hidden = !confirmed || !empty;
+  document.getElementById("recent-results-table-wrap").hidden = !showRows;
+  const samples = state === "few-results" ? recentResultSamples.slice(0, 3) : recentResultSamples;
+  renderRows("recent-results-rows", showRows ? samples : []);
+  document.querySelectorAll("#recent-results-rows th").forEach(cell => {
+    const time = document.createElement("time");
+    time.dateTime = cell.textContent;
+    // 実行端末のタイムゾーンに左右されないよう、JST の固定サンプルをそのまま表示する。
+    time.textContent = cell.textContent.slice(0, 19).replaceAll("-", "/").replace("T", " ");
+    cell.replaceChildren(time);
+  });
+}
+
+function renderMypage(state, preserveRecentResults = false) {
   const confirmed = !["verifying", "identity-error", "unauthorized"].includes(state);
-  const hasStats = ["normal", "large-count", "empty", "alphabet-only", "kana-only"].includes(state);
+  const hasStats = ["normal", "few-results", "results-empty", "results-loading", "results-error", "large-count", "empty", "alphabet-only", "kana-only"].includes(state);
+  if (!preserveRecentResults) renderRecentResults(state, confirmed);
   document.getElementById("mypage-identity").hidden = !confirmed;
   document.getElementById("mypage-login-id").textContent = confirmed ? loginId : "";
   document.getElementById("account-management").hidden = !confirmed;
@@ -476,7 +519,8 @@ document.querySelectorAll("[data-sort-table]").forEach(button => {
     const column = Number(button.dataset.sortColumn);
     const previous = tableSorts[table];
     tableSorts[table] = { column, direction: previous.column === column && previous.direction === "ascending" ? "descending" : "ascending" };
-    updateState();
+    // 文字別表の操作で、取得済みの練習結果や履歴欄の状態を描き直さない。
+    renderMypage(document.getElementById("preview-state").value, true);
     button.focus({ preventScroll: true });
     const tableName = table === "alphabet" ? "アルファベット" : "平仮名";
     const columnName = button.querySelector(".sort-label").textContent;
