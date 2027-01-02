@@ -167,6 +167,14 @@
           <div class="mypage-heading"><div><h1 id="mypage-title" tabindex="-1">マイページ</h1></div><button type="button" class="primary-button" data-return-ready>練習に戻る <span aria-hidden="true">↗</span></button></div>
           <div class="identity-card" id="mypage-identity"><span class="identity-symbol" aria-hidden="true">R</span><div><p>ログイン ID</p><strong id="mypage-login-id">practice_1</strong></div></div>
           <div class="mypage-feedback" id="mypage-feedback" role="status" aria-live="polite" hidden></div>
+          <section id="recent-results" aria-labelledby="recent-results-title">
+            <div class="stats-heading"><h2 id="recent-results-title">直近10回の練習結果</h2></div>
+            <div class="stats-card">
+              <div class="mypage-feedback recent-results-feedback" id="recent-results-feedback" role="status" aria-live="polite" hidden></div>
+              <p class="table-empty" id="recent-results-empty" hidden>保存済みの練習結果はありません</p>
+              <div class="table-wrap" id="recent-results-table-wrap"><table class="stats-table recent-results-table"><caption class="sr-only">直近10回の練習結果（保存日時の新しい順）</caption><thead><tr><th scope="col">保存日時 <span>(JST)</span></th><th scope="col">制限時間 <span>(秒)</span></th><th scope="col">正しいキー数</th><th scope="col">ミス数</th><th scope="col">正確率 <span>(%)</span></th><th scope="col">KPS <span>(キー/秒)</span></th><th scope="col">完了問題数</th></tr></thead><tbody id="recent-results-rows"></tbody></table></div>
+            </div>
+          </section>
           <div id="mypage-stats">
             <div class="stats-heading"><h2>文字別の累積成績</h2><p>保存した練習の成績を表示しています</p></div>
             <div class="empty-state" id="stats-empty" hidden><span aria-hidden="true">—</span><h3>保存済みの成績はありません</h3><p>練習を終えて結果画面が表示されると、成績が自動保存されます。</p></div>
